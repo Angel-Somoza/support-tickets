@@ -1,0 +1,14 @@
+.env
+*.log
+# Backend (.NET)
+bin/
+obj/
+*.user
+# Frontend (Node)
+node_modules/
+dist/
+.vite/
+# Editores
+.vs/
+.idea/
+.vscode/

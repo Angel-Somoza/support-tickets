@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: support_tickets_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file}
+      POSTGRES_DB: postgres
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Set API_DB_PASSWORD in the .env file}
+      REPORTS_SVC_PASSWORD: ${REPORTS_SVC_PASSWORD:?Set REPORTS_SVC_PASSWORD in the .env file}
+      DB_TIMEZONE: ${DB_TIMEZONE:-America/Guatemala}
+      LOAD_DEMO_DATA: ${LOAD_DEMO_DATA:-true}
+      SQL_DIR: /database
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - tickets_pgdata:/var/lib/postgresql/data
+      - ./database:/database:ro
+      - ./database/init/00_init.sh:/docker-entrypoint-initdb.d/00_init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d bd_core_tickets"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tickets_pgdata:
