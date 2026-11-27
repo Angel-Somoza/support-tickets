@@ -18,6 +18,7 @@ public static class DependencyInjection
 
         services.AddSingleton(NpgsqlDataSource.Create(connectionString));
         services.AddScoped<IUserAuthRepository, UserAuthRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
 
         return services;
     }
