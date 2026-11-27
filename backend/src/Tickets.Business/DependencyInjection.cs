@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         services.AddScoped<AuthService>();
         services.AddScoped<UserService>();
+        services.AddScoped<UserManagementService>();
 
         return services;
     }

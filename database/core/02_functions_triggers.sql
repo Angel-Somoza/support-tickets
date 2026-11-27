@@ -152,7 +152,10 @@ DECLARE
     v_new      jsonb;
     v_old_diff jsonb;
     v_new_diff jsonb;
+    v_actor    integer;
 BEGIN
+    v_actor := (COALESCE(to_jsonb(NEW), to_jsonb(OLD)) ->> 'modified_by')::integer;
+
     IF TG_OP IN ('UPDATE', 'DELETE') THEN
         v_old := to_jsonb(OLD) - 'password_hash';
     END IF;
@@ -181,7 +184,7 @@ BEGIN
 
     INSERT INTO audit (changed_by, action, table_name, record_id, old_values, new_values)
     VALUES (
-        (COALESCE(v_new, v_old) ->> 'modified_by')::integer,
+        v_actor,
         TG_OP,
         TG_TABLE_NAME,
         COALESCE(to_jsonb(NEW), to_jsonb(OLD)) ->> TG_ARGV[0],
