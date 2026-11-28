@@ -1,3 +1,4 @@
+import AddCircleOutlineOutlined from '@mui/icons-material/AddCircleOutlineOutlined';
 import GroupOutlined from '@mui/icons-material/GroupOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import PersonAddAltOutlined from '@mui/icons-material/PersonAddAltOutlined';
@@ -14,9 +15,13 @@ export interface NavItem {
 export const NAVIGATION: Record<UserRole, NavItem[]> = {
   Administrator: [
     { label: 'Inicio', path: ROLE_HOME.Administrator, icon: HomeOutlined },
+    { label: 'Crear ticket', path: '/admin/tickets/nuevo', icon: AddCircleOutlineOutlined },
     { label: 'Usuarios', path: '/admin/usuarios', icon: GroupOutlined },
     { label: 'Registrar usuario', path: '/admin/usuarios/nuevo', icon: PersonAddAltOutlined }
   ],
   Technician: [{ label: 'Inicio', path: ROLE_HOME.Technician, icon: HomeOutlined }],
-  Requester: [{ label: 'Inicio', path: ROLE_HOME.Requester, icon: HomeOutlined }]
+  Requester: [
+    { label: 'Inicio', path: ROLE_HOME.Requester, icon: HomeOutlined },
+    { label: 'Crear ticket', path: '/solicitante/tickets/nuevo', icon: AddCircleOutlineOutlined }
+  ]
 };

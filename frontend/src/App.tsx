@@ -3,6 +3,7 @@ import { ProtectedRoute } from './auth/ProtectedRoute';
 import { PublicOnlyRoute } from './auth/PublicOnlyRoute';
 import { RootRedirect } from './auth/RootRedirect';
 import { AppLayout } from './components/AppLayout';
+import { CreateTicketPage } from './pages/create-ticket/CreateTicketPage';
 import { HomePage } from './pages/home/HomePage';
 import { LoginPage } from './pages/login/LoginPage';
 import { RegisterUserPage } from './pages/register-user/RegisterUserPage';
@@ -24,6 +25,7 @@ export function App() {
       <Route element={<ProtectedRoute allowedRoles={['Administrator']} />}>
         <Route element={<AppLayout />}>
           <Route path="/admin" element={<HomePage />} />
+          <Route path="/admin/tickets/nuevo" element={<CreateTicketPage />} />
           <Route path="/admin/usuarios" element={<UsersPage />} />
           <Route path="/admin/usuarios/nuevo" element={<RegisterUserPage />} />
           <Route path="/admin/usuarios/:id/editar" element={<EditUserPage />} />
@@ -39,6 +41,7 @@ export function App() {
       <Route element={<ProtectedRoute allowedRoles={['Requester']} />}>
         <Route element={<AppLayout />}>
           <Route path="/solicitante" element={<HomePage />} />
+          <Route path="/solicitante/tickets/nuevo" element={<CreateTicketPage />} />
         </Route>
       </Route>
 
