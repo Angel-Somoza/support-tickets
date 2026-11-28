@@ -24,5 +24,34 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: ./backend
+    image: tickets-api
+    container_name: support_tickets_api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Core: "Host=db;Port=5432;Database=bd_core_tickets;Username=tickets_api;Password=${API_DB_PASSWORD}"
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY in the .env file}
+      ForwardedHeaders__Enabled: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    image: tickets-web
+    container_name: support_tickets_web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+
 volumes:
   tickets_pgdata:
