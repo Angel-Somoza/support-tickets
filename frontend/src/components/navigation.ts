@@ -1,4 +1,5 @@
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
+import PersonAddAltOutlined from '@mui/icons-material/PersonAddAltOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
 import { ROLE_HOME } from '../auth/roles';
 import type { UserRole } from '../types/auth';
@@ -10,7 +11,10 @@ export interface NavItem {
 }
 
 export const NAVIGATION: Record<UserRole, NavItem[]> = {
-  Administrator: [{ label: 'Inicio', path: ROLE_HOME.Administrator, icon: HomeOutlined }],
+  Administrator: [
+    { label: 'Inicio', path: ROLE_HOME.Administrator, icon: HomeOutlined },
+    { label: 'Registrar usuario', path: '/admin/usuarios/nuevo', icon: PersonAddAltOutlined }
+  ],
   Technician: [{ label: 'Inicio', path: ROLE_HOME.Technician, icon: HomeOutlined }],
   Requester: [{ label: 'Inicio', path: ROLE_HOME.Requester, icon: HomeOutlined }]
 };

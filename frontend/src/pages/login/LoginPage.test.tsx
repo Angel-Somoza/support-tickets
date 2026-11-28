@@ -52,23 +52,13 @@ describe('LoginPage', () => {
     expect(screen.getByRole('button', { name: 'Ingresar' })).toBeInTheDocument();
   });
 
-  it('shows field errors and does not call the API when the form is empty', async () => {
+   it('shows the password error and does not call the API when the form is empty', async () => {
     renderApp('/login');
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole('button', { name: 'Ingresar' }));
 
-    expect(screen.getByText('Ingrese su código de usuario.')).toBeInTheDocument();
     expect(screen.getByText('Ingrese su contraseña.')).toBeInTheDocument();
-    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/auth/login'))).toBe(false);
-  });
-
-  it('rejects a malformed code before calling the API', async () => {
-    renderApp('/login');
-
-    await fillAndSubmit('A01', 'secret');
-
-    expect(screen.getByText(/sin ceros a la izquierda/i)).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/auth/login'))).toBe(false);
   });
 

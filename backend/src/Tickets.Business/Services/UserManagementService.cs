@@ -67,12 +67,7 @@ public sealed class UserManagementService
 
         var errors = new List<string>();
 
-        var fullName = (command.FullName ?? string.Empty).Trim();
-        if (fullName.Length is < 3 or > 100)
-        {
-            errors.Add("El nombre debe tener entre 3 y 100 caracteres.");
-        }
-
+       
         var email = (command.Email ?? string.Empty).Trim().ToLowerInvariant();
         if (email.Length > 150 || !EmailPattern.IsMatch(email))
         {

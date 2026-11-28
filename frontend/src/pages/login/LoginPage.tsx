@@ -28,7 +28,7 @@ export function LoginPage() {
                 Bienvenido
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Ingrese su código de usuario y su contraseña para acceder al sistema de tickets.
+                Ingrese su código de usuario y su contraseña para acceder.
               </Typography>
             </Box>
 
