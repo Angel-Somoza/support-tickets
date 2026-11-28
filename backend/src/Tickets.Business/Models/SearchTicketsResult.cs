@@ -7,7 +7,8 @@ public sealed record TicketSearchQuery(string? Search, int? StatusId, bool? Unas
 public enum SearchTicketsOutcome
 {
     Found,
-    InvalidInput
+    InvalidInput,
+    Forbidden
 }
 
 public sealed record SearchTicketsResult(
@@ -18,4 +19,6 @@ public sealed record SearchTicketsResult(
     public static SearchTicketsResult Success(IReadOnlyList<TicketListItem> tickets) => new(SearchTicketsOutcome.Found, tickets);
 
     public static SearchTicketsResult Invalid(IReadOnlyList<string> errors) => new(SearchTicketsOutcome.InvalidInput, null, errors);
+
+    public static SearchTicketsResult NotAllowed { get; } = new(SearchTicketsOutcome.Forbidden);
 }

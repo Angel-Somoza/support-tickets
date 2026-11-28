@@ -7,6 +7,10 @@ namespace Tickets.Tests;
 
 public class TicketQueryServiceTests
 {
+    private const int AdminId = 1;
+    private const int TechnicianUserId = 2;
+    private const int RequesterUserId = 4;
+
     private readonly FakeTicketQueryRepository _repository = new();
     private readonly TicketQueryService _service;
 
@@ -15,10 +19,13 @@ public class TicketQueryServiceTests
         _service = new TicketQueryService(_repository);
     }
 
+    private Task<SearchTicketsResult> SearchAsAdmin(TicketSearchQuery query) =>
+        _service.SearchAsync(query, AdminId, UserRole.Administrator, CancellationToken.None);
+
     [Fact]
     public async Task Search_PassesTrimmedFilters()
     {
-        var result = await _service.SearchAsync(new TicketSearchQuery("  monitor ", 2, true), CancellationToken.None);
+        var result = await SearchAsAdmin(new TicketSearchQuery("  monitor ", 2, true));
 
         Assert.Equal(SearchTicketsOutcome.Found, result.Outcome);
         Assert.Equal("monitor", _repository.LastFilter!.Search);
@@ -29,11 +36,39 @@ public class TicketQueryServiceTests
     [Fact]
     public async Task Search_UsesNoFilters_WhenQueryIsEmpty()
     {
-        await _service.SearchAsync(new TicketSearchQuery("   ", null, null), CancellationToken.None);
+        await SearchAsAdmin(new TicketSearchQuery("   ", null, null));
 
         Assert.Null(_repository.LastFilter!.Search);
         Assert.Null(_repository.LastFilter.StatusId);
         Assert.Null(_repository.LastFilter.Unassigned);
+    }
+
+    [Fact]
+    public async Task Administrator_SeesAllTickets()
+    {
+        await SearchAsAdmin(new TicketSearchQuery(null, null, null));
+
+        Assert.Null(_repository.LastFilter!.TechnicianUserId);
+    }
+
+    [Fact]
+    public async Task Technician_SeesOnlyTheirOwnTickets()
+    {
+        var result = await _service.SearchAsync(
+            new TicketSearchQuery(null, null, null), TechnicianUserId, UserRole.Technician, CancellationToken.None);
+
+        Assert.Equal(SearchTicketsOutcome.Found, result.Outcome);
+        Assert.Equal(TechnicianUserId, _repository.LastFilter!.TechnicianUserId);
+    }
+
+    [Fact]
+    public async Task Requester_CannotListTickets()
+    {
+        var result = await _service.SearchAsync(
+            new TicketSearchQuery(null, null, null), RequesterUserId, UserRole.Requester, CancellationToken.None);
+
+        Assert.Equal(SearchTicketsOutcome.Forbidden, result.Outcome);
+        Assert.Null(_repository.LastFilter);
     }
 
     [Theory]
@@ -42,7 +77,7 @@ public class TicketQueryServiceTests
     [InlineData(-1)]
     public async Task Search_ReturnsInvalid_ForUnknownStatus(int statusId)
     {
-        var result = await _service.SearchAsync(new TicketSearchQuery(null, statusId, null), CancellationToken.None);
+        var result = await SearchAsAdmin(new TicketSearchQuery(null, statusId, null));
 
         Assert.Equal(SearchTicketsOutcome.InvalidInput, result.Outcome);
         Assert.Null(_repository.LastFilter);
@@ -53,7 +88,7 @@ public class TicketQueryServiceTests
     [InlineData(4)]
     public async Task Search_AcceptsEveryValidStatus(int statusId)
     {
-        var result = await _service.SearchAsync(new TicketSearchQuery(null, statusId, null), CancellationToken.None);
+        var result = await SearchAsAdmin(new TicketSearchQuery(null, statusId, null));
 
         Assert.Equal(SearchTicketsOutcome.Found, result.Outcome);
     }
@@ -61,8 +96,7 @@ public class TicketQueryServiceTests
     [Fact]
     public async Task Search_ReturnsInvalid_WhenSearchTextIsTooLong()
     {
-        var result = await _service.SearchAsync(
-            new TicketSearchQuery(new string('a', 101), null, null), CancellationToken.None);
+        var result = await SearchAsAdmin(new TicketSearchQuery(new string('a', 101), null, null));
 
         Assert.Equal(SearchTicketsOutcome.InvalidInput, result.Outcome);
         Assert.Null(_repository.LastFilter);
@@ -71,8 +105,7 @@ public class TicketQueryServiceTests
     [Fact]
     public async Task Search_ReturnsAllErrorsTogether()
     {
-        var result = await _service.SearchAsync(
-            new TicketSearchQuery(new string('a', 101), 9, null), CancellationToken.None);
+        var result = await SearchAsAdmin(new TicketSearchQuery(new string('a', 101), 9, null));
 
         Assert.Equal(2, result.Errors!.Count);
     }

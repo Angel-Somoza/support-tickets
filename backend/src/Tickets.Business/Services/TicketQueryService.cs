@@ -17,8 +17,14 @@ public sealed class TicketQueryService
         _tickets = tickets;
     }
 
-    public async Task<SearchTicketsResult> SearchAsync(TicketSearchQuery query, CancellationToken cancellationToken)
+    public async Task<SearchTicketsResult> SearchAsync(
+        TicketSearchQuery query, int actorUserId, UserRole actorRole, CancellationToken cancellationToken)
     {
+        if (actorRole is not (UserRole.Administrator or UserRole.Technician))
+        {
+            return SearchTicketsResult.NotAllowed;
+        }
+
         var errors = new List<string>();
 
         if (query.StatusId is < FirstStatusId or > LastStatusId)
@@ -38,7 +44,10 @@ public sealed class TicketQueryService
         }
 
         var filter = new TicketFilter(
-            string.IsNullOrEmpty(search) ? null : search, query.StatusId, query.Unassigned);
+            string.IsNullOrEmpty(search) ? null : search,
+            query.StatusId,
+            query.Unassigned,
+            actorRole == UserRole.Technician ? actorUserId : null);
 
         var tickets = await _tickets.SearchAsync(filter, cancellationToken);
 

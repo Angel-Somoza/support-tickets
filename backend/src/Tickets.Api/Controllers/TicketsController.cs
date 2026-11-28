@@ -10,24 +10,28 @@ namespace Tickets.Api.Controllers;
 
 [ApiController]
 [Route("api/tickets")]
-[Authorize(Roles = "Administrator,Requester")]
+[Authorize]
 public sealed class TicketsController : ControllerBase
 {
     private readonly TicketService _ticketService;
     private readonly TicketQueryService _ticketQueryService;
     private readonly TicketAssignmentService _assignmentService;
+    private readonly TicketStatusService _statusService;
 
     public TicketsController(
         TicketService ticketService,
         TicketQueryService ticketQueryService,
-        TicketAssignmentService assignmentService)
+        TicketAssignmentService assignmentService,
+        TicketStatusService statusService)
     {
         _ticketService = ticketService;
         _ticketQueryService = ticketQueryService;
         _assignmentService = assignmentService;
+        _statusService = statusService;
     }
 
     [HttpPost]
+    [Authorize(Roles = "Administrator,Requester")]
     [ProducesResponseType(typeof(TicketResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -63,7 +67,7 @@ public sealed class TicketsController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Administrator,Technician")]
     [ProducesResponseType(typeof(IReadOnlyList<TicketListItemResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -74,14 +78,20 @@ public sealed class TicketsController : ControllerBase
         [FromQuery] bool? unassigned,
         CancellationToken cancellationToken)
     {
-        var result = await _ticketQueryService.SearchAsync(new TicketSearchQuery(search, status, unassigned), cancellationToken);
-
-        if (result.Outcome == SearchTicketsOutcome.InvalidInput)
+        if (!TryGetActor(out var actorUserId, out var actorRole))
         {
-            return BadRequest(new ValidationErrorResponse("Revise los filtros de búsqueda.", result.Errors!));
+            return Unauthorized();
         }
 
-        return Ok(result.Tickets!.Select(ToResponse).ToList());
+        var result = await _ticketQueryService.SearchAsync(
+            new TicketSearchQuery(search, status, unassigned), actorUserId, actorRole, cancellationToken);
+
+        return result.Outcome switch
+        {
+            SearchTicketsOutcome.Found => Ok(result.Tickets!.Select(ToResponse).ToList()),
+            SearchTicketsOutcome.InvalidInput => BadRequest(new ValidationErrorResponse("Revise los filtros de búsqueda.", result.Errors!)),
+            _ => StatusCode(StatusCodes.Status403Forbidden, new ErrorResponse("No tiene permiso para consultar tickets."))
+        };
     }
 
     [HttpPut("{id:long:min(1)}/technician")]
@@ -111,6 +121,37 @@ public sealed class TicketsController : ControllerBase
             AssignTechnicianOutcome.TechnicianNotFound => NotFound(new ErrorResponse("El técnico no existe o está inactivo.")),
             AssignTechnicianOutcome.TicketClosed => Conflict(new ErrorResponse("El ticket está cerrado y ya no se puede modificar.")),
             _ => StatusCode(StatusCodes.Status403Forbidden, new ErrorResponse("No tiene permiso para asignar técnicos."))
+        };
+    }
+
+    [HttpPut("{id:long:min(1)}/status")]
+    [Authorize(Roles = "Administrator,Technician")]
+    [ProducesResponseType(typeof(TicketListItemResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ChangeStatus(
+        long id, [FromBody] ChangeStatusRequest request, CancellationToken cancellationToken)
+    {
+        if (!TryGetActor(out var actorUserId, out var actorRole))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _statusService.ChangeAsync(
+            id, new ChangeStatusCommand(request.StatusId), actorUserId, actorRole, cancellationToken);
+
+        return result.Outcome switch
+        {
+            ChangeStatusOutcome.Changed => Ok(ToResponse(result.Ticket!)),
+            ChangeStatusOutcome.InvalidInput => BadRequest(new ValidationErrorResponse("Revise los datos ingresados.", result.Errors!)),
+            ChangeStatusOutcome.TicketNotFound => NotFound(new ErrorResponse("El ticket no existe.")),
+            ChangeStatusOutcome.TicketClosed => Conflict(new ErrorResponse("El ticket está cerrado y ya no se puede modificar.")),
+            ChangeStatusOutcome.TicketWithoutTechnician => Conflict(new ErrorResponse("El ticket no tiene técnico asignado. Asigne uno antes de cambiar su estado.")),
+            ChangeStatusOutcome.TransitionNotAllowed => Conflict(new ErrorResponse(result.Detail ?? "El cambio de estado no está permitido.")),
+            _ => StatusCode(StatusCodes.Status403Forbidden, new ErrorResponse("No tiene permiso para cambiar el estado de este ticket."))
         };
     }
 

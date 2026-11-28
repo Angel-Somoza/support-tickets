@@ -11,8 +11,11 @@ public sealed record TicketListItem(
     int? TechnicianId,
     string? TechnicianName,
     int DaysOpen,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    int? TechnicianUserId = null);
 
-public sealed record TicketFilter(string? Search, int? StatusId, bool? Unassigned);
+public sealed record TicketFilter(string? Search, int? StatusId, bool? Unassigned, int? TechnicianUserId = null);
+
+public sealed record StatusItem(int Id, string Name, IReadOnlyList<int> NextStatusIds);
 
 public sealed record TechnicianItem(int Id, string Code, string FullName, string Specialty, int OpenTickets);

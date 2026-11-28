@@ -36,6 +36,8 @@ public static class DependencyInjection
         services.AddScoped<ITicketQueryRepository, TicketQueryRepository>();
         services.AddScoped<ITicketAssignmentRepository, TicketAssignmentRepository>();
         services.AddScoped<ITechnicianRepository, TechnicianRepository>();
+        services.AddScoped<IStatusRepository, StatusRepository>();
+        services.AddScoped<ITicketStatusChangeRepository, TicketStatusChangeRepository>();
 
         return services;
     }

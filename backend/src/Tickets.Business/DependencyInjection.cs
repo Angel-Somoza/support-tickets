@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<TicketService>();
         services.AddScoped<TicketQueryService>();
         services.AddScoped<TicketAssignmentService>();
+        services.AddScoped<TicketStatusService>();
 
         return services;
     }
