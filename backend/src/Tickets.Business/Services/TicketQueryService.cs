@@ -20,7 +20,7 @@ public sealed class TicketQueryService
     public async Task<SearchTicketsResult> SearchAsync(
         TicketSearchQuery query, int actorUserId, UserRole actorRole, CancellationToken cancellationToken)
     {
-        if (actorRole is not (UserRole.Administrator or UserRole.Technician))
+        if (actorRole is not (UserRole.Administrator or UserRole.Technician or UserRole.Requester))
         {
             return SearchTicketsResult.NotAllowed;
         }
@@ -46,8 +46,9 @@ public sealed class TicketQueryService
         var filter = new TicketFilter(
             string.IsNullOrEmpty(search) ? null : search,
             query.StatusId,
-            query.Unassigned,
-            actorRole == UserRole.Technician ? actorUserId : null);
+            actorRole == UserRole.Requester ? null : query.Unassigned,
+            actorRole == UserRole.Technician ? actorUserId : null,
+            actorRole == UserRole.Requester ? actorUserId : null);
 
         var tickets = await _tickets.SearchAsync(filter, cancellationToken);
 

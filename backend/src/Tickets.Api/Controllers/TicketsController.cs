@@ -70,7 +70,7 @@ public sealed class TicketsController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Roles = "Administrator,Technician")]
+    [Authorize(Roles = "Administrator,Technician,Requester")]
     [ProducesResponseType(typeof(IReadOnlyList<TicketListItemResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

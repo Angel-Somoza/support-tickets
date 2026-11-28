@@ -86,7 +86,29 @@ public class TicketHistoryServiceTests
     }
 
     [Fact]
-    public async Task Requester_CannotSeeTheHistory()
+    public async Task Requester_SeesTheHistoryOfTheirOwnTicket()
+    {
+        _tickets.Existing = _tickets.Existing! with { RequesterUserId = RequesterUserId };
+
+        var result = await GetAs(RequesterUserId, UserRole.Requester);
+
+        Assert.Equal(TicketHistoryOutcome.Found, result.Outcome);
+        Assert.Equal(TicketId, _history.LastTicketId);
+    }
+
+    [Fact]
+    public async Task Requester_CannotSeeTheHistoryOfAnotherUsersTicket()
+    {
+        _tickets.Existing = _tickets.Existing! with { RequesterUserId = RequesterUserId + 1 };
+
+        var result = await GetAs(RequesterUserId, UserRole.Requester);
+
+        Assert.Equal(TicketHistoryOutcome.Forbidden, result.Outcome);
+        Assert.Null(_history.LastTicketId);
+    }
+
+    [Fact]
+    public async Task Requester_CannotSeeTheHistory_WhenTheTicketHasNoKnownRequester()
     {
         var result = await GetAs(RequesterUserId, UserRole.Requester);
 

@@ -29,7 +29,7 @@ public sealed class TicketHistoryService
     public async Task<TicketHistoryResult> GetAsync(
         long ticketId, int actorUserId, UserRole actorRole, CancellationToken cancellationToken)
     {
-        if (actorRole is not (UserRole.Administrator or UserRole.Technician))
+        if (actorRole is not (UserRole.Administrator or UserRole.Technician or UserRole.Requester))
         {
             _logger.LogWarning("History query denied for user {ActorUserId} with role {Role}", actorUserId, actorRole);
             return TicketHistoryResult.NotAllowed;
@@ -45,6 +45,14 @@ public sealed class TicketHistoryService
         {
             _logger.LogWarning(
                 "Technician {ActorUserId} tried to read the history of ticket {TicketNumber} that is not assigned to them",
+                actorUserId, ticket.Number);
+            return TicketHistoryResult.NotAllowed;
+        }
+
+        if (actorRole == UserRole.Requester && ticket.RequesterUserId != actorUserId)
+        {
+            _logger.LogWarning(
+                "Requester {ActorUserId} tried to read the history of ticket {TicketNumber} that belongs to another user",
                 actorUserId, ticket.Number);
             return TicketHistoryResult.NotAllowed;
         }

@@ -27,6 +27,7 @@ export const NAVIGATION: Record<UserRole, NavItem[]> = {
   ],
   Requester: [
     { label: 'Inicio', path: ROLE_HOME.Requester, icon: HomeOutlined },
+    { label: 'Mis tickets', path: '/solicitante/tickets', icon: ConfirmationNumberOutlined },
     { label: 'Crear ticket', path: '/solicitante/tickets/nuevo', icon: AddCircleOutlineOutlined }
   ]
 };

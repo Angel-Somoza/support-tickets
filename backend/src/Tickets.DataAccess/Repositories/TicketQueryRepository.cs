@@ -21,7 +21,8 @@ public sealed class TicketQueryRepository : ITicketQueryRepository
                technician_name AS TechnicianName,
                days_open       AS DaysOpen,
                created_at      AS CreatedAt,
-               technician_user_id AS TechnicianUserId
+               technician_user_id AS TechnicianUserId,
+               requester_user_id  AS RequesterUserId
         FROM VW_TICKET_DETAILS
         """;
 
@@ -30,6 +31,7 @@ public sealed class TicketQueryRepository : ITicketQueryRepository
         WHERE (@statusId::smallint IS NULL OR status_id = @statusId::smallint)
           AND (@unassigned::boolean IS NULL OR (technician_id IS NULL) = @unassigned::boolean)
           AND (@technicianUserId::integer IS NULL OR technician_user_id = @technicianUserId::integer)
+          AND (@requesterUserId::integer IS NULL OR requester_user_id = @requesterUserId::integer)
           AND (@pattern::text IS NULL
                OR ticket_number ILIKE @pattern::text ESCAPE '\'
                OR title ILIKE @pattern::text ESCAPE '\'
@@ -61,6 +63,7 @@ public sealed class TicketQueryRepository : ITicketQueryRepository
                 statusId = filter.StatusId is null ? (short?)null : (short)filter.StatusId.Value,
                 unassigned = filter.Unassigned,
                 technicianUserId = filter.TechnicianUserId,
+                requesterUserId = filter.RequesterUserId,
                 pattern = BuildPattern(filter.Search),
                 maxResults = MaxResults
             },
@@ -107,7 +110,8 @@ public sealed class TicketQueryRepository : ITicketQueryRepository
             row.TechnicianName,
             row.DaysOpen,
             row.CreatedAt,
-            row.TechnicianUserId);
+            row.TechnicianUserId,
+            row.RequesterUserId);
 
     private sealed class TicketRow
     {
@@ -134,5 +138,7 @@ public sealed class TicketQueryRepository : ITicketQueryRepository
         public DateTime CreatedAt { get; set; }
 
         public int? TechnicianUserId { get; set; }
+
+        public int? RequesterUserId { get; set; }
     }
 }

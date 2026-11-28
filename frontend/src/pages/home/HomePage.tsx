@@ -6,7 +6,7 @@ import type { UserRole } from '../../types/auth';
 const DESCRIPTIONS: Record<UserRole, string> = {
   Administrator: 'Desde aquí gestionará los usuarios, los tickets, las asignaciones y el historial de atención.',
   Technician: 'Desde aquí atenderá los tickets que se le asignen y consultará su historial.',
-  Requester: 'Desde aquí podrá crear sus tickets de soporte.'
+  Requester: 'Desde aquí podrá crear sus tickets de soporte y ver cómo avanzan.'
 };
 
 export function HomePage() {

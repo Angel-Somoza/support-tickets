@@ -62,13 +62,34 @@ public class TicketQueryServiceTests
     }
 
     [Fact]
-    public async Task Requester_CannotListTickets()
+    public async Task Requester_SeesOnlyTheirOwnTickets()
     {
         var result = await _service.SearchAsync(
             new TicketSearchQuery(null, null, null), RequesterUserId, UserRole.Requester, CancellationToken.None);
 
-        Assert.Equal(SearchTicketsOutcome.Forbidden, result.Outcome);
-        Assert.Null(_repository.LastFilter);
+        Assert.Equal(SearchTicketsOutcome.Found, result.Outcome);
+        Assert.Equal(RequesterUserId, _repository.LastFilter!.RequesterUserId);
+        Assert.Null(_repository.LastFilter.TechnicianUserId);
+    }
+
+    [Fact]
+    public async Task Requester_CannotUseTheUnassignedFilter()
+    {
+        await _service.SearchAsync(
+            new TicketSearchQuery(null, null, true), RequesterUserId, UserRole.Requester, CancellationToken.None);
+
+        Assert.Null(_repository.LastFilter!.Unassigned);
+    }
+
+    [Theory]
+    [InlineData(UserRole.Administrator)]
+    [InlineData(UserRole.Technician)]
+    public async Task StaffSearches_AreNotRestrictedToARequester(UserRole role)
+    {
+        await _service.SearchAsync(
+            new TicketSearchQuery(null, null, null), TechnicianUserId, role, CancellationToken.None);
+
+        Assert.Null(_repository.LastFilter!.RequesterUserId);
     }
 
     [Theory]

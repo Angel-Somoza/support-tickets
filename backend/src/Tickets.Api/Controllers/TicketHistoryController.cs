@@ -10,7 +10,7 @@ namespace Tickets.Api.Controllers;
 
 [ApiController]
 [Route("api/tickets/{id:long:min(1)}/history")]
-[Authorize(Roles = "Administrator,Technician")]
+[Authorize(Roles = "Administrator,Technician,Requester")]
 public sealed class TicketHistoryController : ControllerBase
 {
     private readonly TicketHistoryService _historyService;

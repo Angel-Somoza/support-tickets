@@ -44,6 +44,7 @@ export function App() {
       <Route element={<ProtectedRoute allowedRoles={['Requester']} />}>
         <Route element={<AppLayout />}>
           <Route path="/solicitante" element={<HomePage />} />
+          <Route path="/solicitante/tickets" element={<TicketsPage />} />
           <Route path="/solicitante/tickets/nuevo" element={<CreateTicketPage />} />
         </Route>
       </Route>

@@ -40,6 +40,7 @@ export function TicketsPage() {
   const { user } = useAuth();
   const vm = useTicketsViewModel();
   const isAdmin = user?.role === 'Administrator';
+  const isRequester = user?.role === 'Requester';
   const columnCount = isAdmin ? 8 : 7;
 
   return (
@@ -116,9 +117,9 @@ export function TicketsPage() {
                 <TableRow>
                   <TableCell>Número</TableCell>
                   <TableCell>Título</TableCell>
-                  <TableCell>Solicitante</TableCell>
+                  {!isRequester && <TableCell>Solicitante</TableCell>}
                   <TableCell>Estado</TableCell>
-                  {isAdmin && <TableCell>Técnico</TableCell>}
+                  {(isAdmin || isRequester) && <TableCell>Técnico</TableCell>}
                   <TableCell>Días</TableCell>
                   <TableCell>Creado</TableCell>
                   <TableCell align="right">Acciones</TableCell>
@@ -129,16 +130,18 @@ export function TicketsPage() {
                   <TableRow key={ticket.id} hover>
                     <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{ticket.ticketNumber}</TableCell>
                     <TableCell sx={{ minWidth: 200 }}>{ticket.title}</TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{ticket.requesterName}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {ticket.requesterArea}
-                      </Typography>
-                    </TableCell>
+                    {!isRequester && (
+                      <TableCell>
+                        <Typography variant="body2">{ticket.requesterName}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {ticket.requesterArea}
+                        </Typography>
+                      </TableCell>
+                    )}
                     <TableCell>
                       <Chip size="small" label={ticket.status} color={statusColor(ticket.statusId)} />
                     </TableCell>
-                    {isAdmin && <TableCell>{ticket.technicianName ?? 'Sin asignar'}</TableCell>}
+                    {(isAdmin || isRequester) && <TableCell>{ticket.technicianName ?? 'Sin asignar'}</TableCell>}
                     <TableCell>{ticket.daysOpen}</TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(ticket.createdAt)}</TableCell>
                     <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
@@ -162,14 +165,16 @@ export function TicketsPage() {
                           </IconButton>
                         </Tooltip>
                       )}
-                      <Tooltip title="Cambiar estado">
-                        <IconButton
-                          aria-label={`Cambiar estado ${ticket.ticketNumber}`}
-                          onClick={() => vm.openStatus(ticket)}
-                        >
-                          <SyncAltOutlined fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
+                      {!isRequester && (
+                        <Tooltip title="Cambiar estado">
+                          <IconButton
+                            aria-label={`Cambiar estado ${ticket.ticketNumber}`}
+                            onClick={() => vm.openStatus(ticket)}
+                          >
+                            <SyncAltOutlined fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                       <Tooltip title="Ver historial">
                         <IconButton
                           aria-label={`Ver historial ${ticket.ticketNumber}`}
