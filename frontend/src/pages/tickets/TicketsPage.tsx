@@ -24,9 +24,11 @@ import {
 } from '@mui/material';
 import AssignmentIndOutlined from '@mui/icons-material/AssignmentIndOutlined';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
+import SyncAltOutlined from '@mui/icons-material/SyncAltOutlined';
 import { useAuth } from '../../auth/useAuth';
 import { formatDate } from '../../utils/format';
 import { AssignTechnicianDialog } from './AssignTechnicianDialog';
+import { ChangeStatusDialog } from './ChangeStatusDialog';
 import { STATUS_OPTIONS, statusColor } from './ticketStatus';
 import { useTicketsViewModel } from './useTicketsViewModel';
 
@@ -146,6 +148,14 @@ export function TicketsPage() {
                           </IconButton>
                         </Tooltip>
                       )}
+                      <Tooltip title="Cambiar estado">
+                        <IconButton
+                          aria-label={`Cambiar estado ${ticket.ticketNumber}`}
+                          onClick={() => vm.openStatus(ticket)}
+                        >
+                          <SyncAltOutlined fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -164,6 +174,9 @@ export function TicketsPage() {
 
       {vm.assignTarget && (
         <AssignTechnicianDialog ticket={vm.assignTarget} onClose={vm.closeAssign} onDone={vm.finishAction} />
+      )}
+      {vm.statusTarget && (
+        <ChangeStatusDialog ticket={vm.statusTarget} onClose={vm.closeStatus} onDone={vm.finishAction} />
       )}
 
       <Snackbar

@@ -1,6 +1,7 @@
 import type { CreatedTicket, CreateTicketPayload } from '../types/tickets';
 import type { TicketFilters, TicketListItem } from '../types/tickets';
 import type { Technician } from '../types/tickets';
+import type { TicketStatus } from '../types/tickets';
 import { request } from './httpClient';
 
 export function createTicket(payload: CreateTicketPayload): Promise<CreatedTicket> {
@@ -29,4 +30,12 @@ export function fetchTechnicians(signal?: AbortSignal): Promise<Technician[]> {
 
 export function assignTechnician(ticketId: number, technicianId: number): Promise<TicketListItem> {
   return request<TicketListItem>(`/tickets/${ticketId}/technician`, { method: 'PUT', body: { technicianId } });
+}
+
+export function fetchStatuses(signal?: AbortSignal): Promise<TicketStatus[]> {
+  return request<TicketStatus[]>('/statuses', { signal });
+}
+
+export function changeStatus(ticketId: number, statusId: number): Promise<TicketListItem> {
+  return request<TicketListItem>(`/tickets/${ticketId}/status`, { method: 'PUT', body: { statusId } });
 }
