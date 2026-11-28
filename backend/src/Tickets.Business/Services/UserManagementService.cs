@@ -116,6 +116,8 @@ public sealed class UserManagementService
             return UpdateUserResult.SelfDeactivation;
         }
 
+        var fullName = (command.FullName ?? string.Empty).Trim();
+
         var changes = new UserChanges(
             fullName,
             email,

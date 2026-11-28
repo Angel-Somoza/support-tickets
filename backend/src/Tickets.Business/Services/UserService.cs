@@ -66,6 +66,8 @@ public sealed class UserService
             return CreateUserResult.Invalid(errors);
         }
 
+        var fullName = (command.FullName ?? string.Empty).Trim();
+        
         var newUser = new NewUser(fullName, email, area, role, _passwordHasher.Hash(command.Password!), specialty);
 
         try
