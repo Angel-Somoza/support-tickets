@@ -67,8 +67,10 @@ CREATE FUNCTION fn_tickets_before_update() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 DECLARE
     c_status_closed constant smallint := 4;
+    c_role_admin    constant smallint := 1;
     v_old_name varchar(30);
     v_new_name varchar(30);
+    v_admin_override boolean;
 BEGIN
     IF NEW.ticket_id <> OLD.ticket_id
        OR NEW.ticket_number <> OLD.ticket_number
@@ -77,12 +79,21 @@ BEGIN
             USING ERRCODE = 'TK422';
     END IF;
 
-    IF OLD.status_id = c_status_closed THEN
+    v_admin_override := NEW.status_id <> OLD.status_id
+        AND EXISTS (
+            SELECT 1
+            FROM users
+            WHERE user_id = NEW.modified_by
+              AND role_id = c_role_admin
+              AND is_active
+        );
+
+    IF OLD.status_id = c_status_closed AND NOT v_admin_override THEN
         RAISE EXCEPTION 'El ticket % esta cerrado y ya no se puede modificar', OLD.ticket_number
             USING ERRCODE = 'TK422';
     END IF;
 
-    IF NEW.status_id <> OLD.status_id THEN
+    IF NEW.status_id <> OLD.status_id AND NOT v_admin_override THEN
         IF NOT EXISTS (
             SELECT 1
             FROM status_transitions
@@ -152,7 +163,10 @@ DECLARE
     v_new      jsonb;
     v_old_diff jsonb;
     v_new_diff jsonb;
+    v_actor    integer;
 BEGIN
+    v_actor := (COALESCE(to_jsonb(NEW), to_jsonb(OLD)) ->> 'modified_by')::integer;
+
     IF TG_OP IN ('UPDATE', 'DELETE') THEN
         v_old := to_jsonb(OLD) - 'password_hash';
     END IF;
@@ -181,7 +195,7 @@ BEGIN
 
     INSERT INTO audit (changed_by, action, table_name, record_id, old_values, new_values)
     VALUES (
-        (COALESCE(v_new, v_old) ->> 'modified_by')::integer,
+        v_actor,
         TG_OP,
         TG_TABLE_NAME,
         COALESCE(to_jsonb(NEW), to_jsonb(OLD)) ->> TG_ARGV[0],

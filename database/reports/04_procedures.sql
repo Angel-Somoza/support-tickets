@@ -141,6 +141,7 @@ BEGIN
     IF NOT (v_role_id = c_role_admin
             OR (v_role_id = c_role_technician
                 AND v_actor_technician_id IS NOT NULL
+                AND v_ticket_technician_id IS NOT NULL
                 AND v_actor_technician_id = v_ticket_technician_id)) THEN
         RAISE EXCEPTION 'No tiene permiso para cambiar el estado de este ticket'
             USING ERRCODE = 'TK403';
