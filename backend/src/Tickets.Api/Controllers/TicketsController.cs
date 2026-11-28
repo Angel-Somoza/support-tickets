@@ -15,17 +15,20 @@ public sealed class TicketsController : ControllerBase
 {
     private readonly TicketService _ticketService;
     private readonly TicketQueryService _ticketQueryService;
+    private readonly TicketEditService _editService;
     private readonly TicketAssignmentService _assignmentService;
     private readonly TicketStatusService _statusService;
 
     public TicketsController(
         TicketService ticketService,
         TicketQueryService ticketQueryService,
+        TicketEditService editService,
         TicketAssignmentService assignmentService,
         TicketStatusService statusService)
     {
         _ticketService = ticketService;
         _ticketQueryService = ticketQueryService;
+        _editService = editService;
         _assignmentService = assignmentService;
         _statusService = statusService;
     }
@@ -91,6 +94,58 @@ public sealed class TicketsController : ControllerBase
             SearchTicketsOutcome.Found => Ok(result.Tickets!.Select(ToResponse).ToList()),
             SearchTicketsOutcome.InvalidInput => BadRequest(new ValidationErrorResponse("Revise los filtros de búsqueda.", result.Errors!)),
             _ => StatusCode(StatusCodes.Status403Forbidden, new ErrorResponse("No tiene permiso para consultar tickets."))
+        };
+    }
+
+    [HttpGet("{id:long:min(1)}")]
+    [Authorize(Roles = "Administrator")]
+    [ProducesResponseType(typeof(TicketDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetTicket(long id, CancellationToken cancellationToken)
+    {
+        if (!TryGetActor(out var actorUserId, out var actorRole))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _editService.GetAsync(id, actorUserId, actorRole, cancellationToken);
+
+        return result.Outcome switch
+        {
+            GetTicketOutcome.Found => Ok(ToDetailResponse(result.Ticket!)),
+            GetTicketOutcome.TicketNotFound => NotFound(new ErrorResponse("El ticket no existe.")),
+            _ => StatusCode(StatusCodes.Status403Forbidden, new ErrorResponse("No tiene permiso para consultar este ticket."))
+        };
+    }
+
+    [HttpPut("{id:long:min(1)}")]
+    [Authorize(Roles = "Administrator")]
+    [ProducesResponseType(typeof(TicketDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> EditTicket(
+        long id, [FromBody] EditTicketRequest request, CancellationToken cancellationToken)
+    {
+        if (!TryGetActor(out var actorUserId, out var actorRole))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _editService.EditAsync(
+            id, new EditTicketCommand(request.Title, request.Description), actorUserId, actorRole, cancellationToken);
+
+        return result.Outcome switch
+        {
+            EditTicketOutcome.Updated => Ok(ToDetailResponse(result.Ticket!)),
+            EditTicketOutcome.InvalidInput => BadRequest(new ValidationErrorResponse("Revise los datos ingresados.", result.Errors!)),
+            EditTicketOutcome.TicketNotFound => NotFound(new ErrorResponse("El ticket no existe.")),
+            EditTicketOutcome.TicketClosed => Conflict(new ErrorResponse("El ticket está cerrado y ya no se puede modificar.")),
+            _ => StatusCode(StatusCodes.Status403Forbidden, new ErrorResponse("No tiene permiso para editar tickets."))
         };
     }
 
@@ -163,6 +218,9 @@ public sealed class TicketsController : ControllerBase
                && Enum.TryParse(User.FindFirst("role")?.Value, out actorRole)
                && Enum.IsDefined(actorRole);
     }
+
+    private static TicketDetailResponse ToDetailResponse(TicketDetail ticket) =>
+        new(ticket.Id, ticket.Number, ticket.Title, ticket.Description, ticket.StatusId, ticket.StatusName);
 
     private static TicketListItemResponse ToResponse(TicketListItem ticket) =>
         new(

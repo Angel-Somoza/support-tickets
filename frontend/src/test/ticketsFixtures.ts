@@ -1,4 +1,4 @@
-import type { TicketListItem, TicketStatus } from '../types/tickets';
+import type { TicketDetail, TicketListItem, TicketStatus } from '../types/tickets';
 
 export function makeTicket(overrides: Partial<TicketListItem> = {}): TicketListItem {
   return {
@@ -13,6 +13,18 @@ export function makeTicket(overrides: Partial<TicketListItem> = {}): TicketListI
     technicianName: null,
     daysOpen: 2,
     createdAt: '2026-11-26T14:30:00Z',
+    ...overrides
+  };
+}
+
+export function makeTicketDetail(overrides: Partial<TicketDetail> = {}): TicketDetail {
+  return {
+    id: 1,
+    ticketNumber: 'TK-2026-0001',
+    title: 'No imprime',
+    description: 'La impresora de ventas no responde.',
+    statusId: 1,
+    status: 'Abierto',
     ...overrides
   };
 }

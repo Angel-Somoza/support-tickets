@@ -12,6 +12,20 @@ export interface TicketListItem {
   createdAt: string;
 }
 
+export interface TicketDetail {
+  id: number;
+  ticketNumber: string;
+  title: string;
+  description: string;
+  statusId: number;
+  status: string;
+}
+
+export interface EditTicketPayload {
+  title: string;
+  description: string;
+}
+
 export interface CreateTicketPayload {
   title: string;
   description: string;

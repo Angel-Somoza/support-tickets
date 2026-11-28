@@ -23,6 +23,7 @@ import {
   Typography
 } from '@mui/material';
 import AssignmentIndOutlined from '@mui/icons-material/AssignmentIndOutlined';
+import EditOutlined from '@mui/icons-material/EditOutlined';
 import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import SyncAltOutlined from '@mui/icons-material/SyncAltOutlined';
@@ -30,6 +31,7 @@ import { useAuth } from '../../auth/useAuth';
 import { formatDate } from '../../utils/format';
 import { AssignTechnicianDialog } from './AssignTechnicianDialog';
 import { ChangeStatusDialog } from './ChangeStatusDialog';
+import { EditTicketDialog } from './EditTicketDialog';
 import { TicketHistoryDialog } from './TicketHistoryDialog';
 import { STATUS_OPTIONS, statusColor } from './ticketStatus';
 import { useTicketsViewModel } from './useTicketsViewModel';
@@ -141,6 +143,16 @@ export function TicketsPage() {
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(ticket.createdAt)}</TableCell>
                     <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                       {isAdmin && (
+                        <Tooltip title="Editar ticket">
+                          <IconButton
+                            aria-label={`Editar ticket ${ticket.ticketNumber}`}
+                            onClick={() => vm.openEdit(ticket)}
+                          >
+                            <EditOutlined fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+                      {isAdmin && (
                         <Tooltip title="Asignar técnico">
                           <IconButton
                             aria-label={`Asignar técnico ${ticket.ticketNumber}`}
@@ -182,6 +194,7 @@ export function TicketsPage() {
         )}
       </Card>
 
+      {vm.editTarget && <EditTicketDialog ticket={vm.editTarget} onClose={vm.closeEdit} onDone={vm.finishAction} />}
       {vm.assignTarget && (
         <AssignTechnicianDialog ticket={vm.assignTarget} onClose={vm.closeAssign} onDone={vm.finishAction} />
       )}

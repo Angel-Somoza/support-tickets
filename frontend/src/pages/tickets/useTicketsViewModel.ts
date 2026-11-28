@@ -12,6 +12,7 @@ export function useTicketsViewModel() {
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  const [editTarget, setEditTarget] = useState<TicketListItem | null>(null);
   const [assignTarget, setAssignTarget] = useState<TicketListItem | null>(null);
   const [statusTarget, setStatusTarget] = useState<TicketListItem | null>(null);
   const [historyTarget, setHistoryTarget] = useState<TicketListItem | null>(null);
@@ -45,6 +46,8 @@ export function useTicketsViewModel() {
 
   const reload = useCallback(() => setReloadKey((current) => current + 1), []);
   const dismissNotice = useCallback(() => setNotice(null), []);
+  const openEdit = useCallback((ticket: TicketListItem) => setEditTarget(ticket), []);
+  const closeEdit = useCallback(() => setEditTarget(null), []);
   const openAssign = useCallback((ticket: TicketListItem) => setAssignTarget(ticket), []);
   const closeAssign = useCallback(() => setAssignTarget(null), []);
   const openStatus = useCallback((ticket: TicketListItem) => setStatusTarget(ticket), []);
@@ -53,6 +56,7 @@ export function useTicketsViewModel() {
   const closeHistory = useCallback(() => setHistoryTarget(null), []);
 
   const finishAction = useCallback((message: string) => {
+    setEditTarget(null);
     setAssignTarget(null);
     setStatusTarget(null);
     setNotice(message);
@@ -67,6 +71,7 @@ export function useTicketsViewModel() {
     loading,
     failed,
     notice,
+    editTarget,
     assignTarget,
     statusTarget,
     historyTarget,
@@ -75,6 +80,8 @@ export function useTicketsViewModel() {
     setUnassigned,
     reload,
     dismissNotice,
+    openEdit,
+    closeEdit,
     openAssign,
     closeAssign,
     openStatus,
