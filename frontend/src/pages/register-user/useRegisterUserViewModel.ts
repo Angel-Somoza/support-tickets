@@ -1,18 +1,16 @@
 import { useCallback, useMemo, useState, type FormEvent } from 'react';
 import { createUser } from '../../api/usersApi';
+import { describeError } from '../../api/errorMessages';
 import { ApiError } from '../../api/httpClient';
 import type { UserRole } from '../../types/auth';
 import type { CreatedUser } from '../../types/users';
 import {
   EMPTY_FORM,
-  mapServerErrors,
   validateRegisterUser,
   type RegisterUserErrors,
   type RegisterUserField,
   type RegisterUserFields
 } from './registerUserValidation';
-
-const UNEXPECTED_ERROR = 'Ocurrió un error inesperado. Intente de nuevo más tarde.';
 
 export function useRegisterUserViewModel() {
   const [fields, setFields] = useState<RegisterUserFields>(EMPTY_FORM);
@@ -90,19 +88,10 @@ export function useRegisterUserViewModel() {
         });
         setCreatedUser(user);
       } catch (error) {
-        if (error instanceof ApiError && error.status === 400 && error.details.length > 0) {
-          const { fieldErrors, unmatched } = mapServerErrors(error.details);
-          setServerErrors(fieldErrors);
-          if (unmatched.length > 0) {
-            setErrorMessage(unmatched.join(' '));
-          }
-        } else if (error instanceof ApiError && error.status === 409) {
-          setServerErrors({ email: error.message });
-          setErrorMessage(error.message);
-        } else if (error instanceof ApiError) {
-          setErrorMessage(error.message);
+        if (error instanceof ApiError && error.status === 409) {
+          setServerErrors({ email: 'Este correo ya está registrado.' });
         } else {
-          setErrorMessage(UNEXPECTED_ERROR);
+          setErrorMessage(describeError(error));
         }
       } finally {
         setSubmitting(false);

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   EMPTY_FORM,
-  mapServerErrors,
   validatePassword,
   validateRegisterUser,
   type RegisterUserFields
@@ -52,38 +51,22 @@ describe('validateRegisterUser', () => {
 });
 
 describe('validatePassword', () => {
-  it.each([
-    ['', 'Ingrese'],
-    ['Aa1#aaa', 'entre 10 y 128'],
-    ['A'.repeat(10) + '1#', 'minúscula'],
-    ['a'.repeat(10) + '1#', 'mayúscula'],
-    ['Aa#' + 'a'.repeat(10), 'número'],
-    ['Aa1' + 'a'.repeat(10), 'símbolo']
-  ])('rejects %j', (password, fragment) => {
-    expect(validatePassword(password)).toContain(fragment);
+  it('asks for the password when it is empty', () => {
+    expect(validatePassword('')).toBe('Ingrese la contraseña.');
   });
 
-  it('rejects more than 128 characters', () => {
-    expect(validatePassword('Aa1#' + 'a'.repeat(125))).toContain('entre 10 y 128');
+  it.each([
+    'Aa1#aaa',
+    'A'.repeat(10) + '1#',
+    'a'.repeat(10) + '1#',
+    'Aa#' + 'a'.repeat(10),
+    'Aa1' + 'a'.repeat(10),
+    'Aa1#' + 'a'.repeat(125)
+  ])('rejects %j', (password) => {
+    expect(validatePassword(password)).toBe('La contraseña no cumple los requisitos.');
   });
 
   it('accepts a compliant password', () => {
     expect(validatePassword('Clave#Segura1')).toBeUndefined();
-  });
-});
-
-describe('mapServerErrors', () => {
-  it('assigns each message to its field and joins repeated ones', () => {
-    const { fieldErrors, unmatched } = mapServerErrors([
-      'La contraseña debe incluir al menos un número.',
-      'La contraseña debe incluir al menos un símbolo.',
-      'Algo distinto.'
-    ]);
-
-   
-    expect(fieldErrors.password).toBe(
-      'La contraseña debe incluir al menos un número. La contraseña debe incluir al menos un símbolo.'
-    );
-    expect(unmatched).toEqual(['Algo distinto.']);
   });
 });

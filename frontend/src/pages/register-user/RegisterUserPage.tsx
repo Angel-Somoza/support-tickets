@@ -30,11 +30,8 @@ export function RegisterUserPage() {
 
   return (
     <Box sx={{ maxWidth: 760 }}>
-      <Typography component="h1" variant="h5" gutterBottom>
+      <Typography component="h1" variant="h5" sx={{ mb: 3 }}>
         Registrar usuario
-      </Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Complete los datos de la persona. El sistema asigna el código automáticamente según el rol.
       </Typography>
 
       <Card variant="outlined">
@@ -123,7 +120,9 @@ export function RegisterUserPage() {
                   onChange={(event) => vm.setField('password', event.target.value)}
                   onBlur={() => vm.markTouched('password')}
                   error={Boolean(vm.errors.password)}
-                
+                  helperText={
+                    vm.errors.password ?? 'Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo.'
+                  }
                   autoComplete="new-password"
                   required
                   slotProps={{

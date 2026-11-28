@@ -1,3 +1,4 @@
+import GroupOutlined from '@mui/icons-material/GroupOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import PersonAddAltOutlined from '@mui/icons-material/PersonAddAltOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
@@ -13,6 +14,7 @@ export interface NavItem {
 export const NAVIGATION: Record<UserRole, NavItem[]> = {
   Administrator: [
     { label: 'Inicio', path: ROLE_HOME.Administrator, icon: HomeOutlined },
+    { label: 'Usuarios', path: '/admin/usuarios', icon: GroupOutlined },
     { label: 'Registrar usuario', path: '/admin/usuarios/nuevo', icon: PersonAddAltOutlined }
   ],
   Technician: [{ label: 'Inicio', path: ROLE_HOME.Technician, icon: HomeOutlined }],

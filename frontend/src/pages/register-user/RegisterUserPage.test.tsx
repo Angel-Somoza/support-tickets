@@ -80,10 +80,11 @@ describe('RegisterUserPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Registrar usuario' }));
 
+    expect(screen.getByText('Ingrese el nombre completo.')).toBeInTheDocument();
     expect(screen.getByText('Ingrese el correo electrónico.')).toBeInTheDocument();
-    expect(screen.getByText('El área debe tener entre 2 y 80 caracteres.')).toBeInTheDocument();
+    expect(screen.getByText('Ingrese el área.')).toBeInTheDocument();
     expect(screen.getByText('Seleccione un rol.')).toBeInTheDocument();
-    expect(screen.getByText('Ingrese la contraseña inicial.')).toBeInTheDocument();
+    expect(screen.getByText('Ingrese la contraseña.')).toBeInTheDocument();
     expect(createCalls()).toHaveLength(0);
   });
 
@@ -105,7 +106,7 @@ describe('RegisterUserPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Registrar usuario' }));
 
-    expect(screen.getByText('La especialidad debe tener entre 2 y 80 caracteres.')).toBeInTheDocument();
+    expect(screen.getByText('Ingrese la especialidad.')).toBeInTheDocument();
     expect(createCalls()).toHaveLength(0);
   });
 
@@ -156,23 +157,19 @@ describe('RegisterUserPage', () => {
     });
   });
 
-  it('shows the duplicated email message on the field and in a dialog', async () => {
+  it('shows the duplicated email message next to the field', async () => {
     createResponse = jsonResponse(409, { message: 'Ya existe un usuario con ese correo electrónico.' });
     const user = await openPage();
     await fillValid(user, 'Solicitante');
 
     await user.click(screen.getByRole('button', { name: 'Registrar usuario' }));
 
-    const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveTextContent('Ya existe un usuario con ese correo electrónico.');
-    await user.click(screen.getByRole('button', { name: 'Aceptar' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-
-    expect(screen.getByText('Ya existe un usuario con ese correo electrónico.')).toBeInTheDocument();
+    expect(await screen.findByText('Este correo ya está registrado.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByLabelText(/nombre completo/i)).toHaveValue('Maria Lopez');
   });
 
-  it('maps the server validation errors to their fields', async () => {
+  it('shows a simple message when the server rejects the data', async () => {
     createResponse = jsonResponse(400, {
       message: 'Revise los datos ingresados.',
       errors: ['El área debe tener entre 2 y 80 caracteres.']
@@ -182,10 +179,7 @@ describe('RegisterUserPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Registrar usuario' }));
 
-    await waitFor(() =>
-      expect(screen.getByLabelText(/^área/i)).toHaveAttribute('aria-invalid', 'true')
-    );
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Revise los datos ingresados.');
   });
 
   it('shows the permission error in a dialog', async () => {
@@ -195,6 +189,6 @@ describe('RegisterUserPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Registrar usuario' }));
 
-    expect(await screen.findByRole('dialog')).toHaveTextContent('No tiene permiso para realizar esta acción.');
+    expect(await screen.findByRole('dialog')).toHaveTextContent('No tiene permiso para hacer esto.');
   });
 });

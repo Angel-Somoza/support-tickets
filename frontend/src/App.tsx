@@ -6,6 +6,8 @@ import { AppLayout } from './components/AppLayout';
 import { HomePage } from './pages/home/HomePage';
 import { LoginPage } from './pages/login/LoginPage';
 import { RegisterUserPage } from './pages/register-user/RegisterUserPage';
+import { EditUserPage } from './pages/users/EditUserPage';
+import { UsersPage } from './pages/users/UsersPage';
 
 export function App() {
   return (
@@ -22,7 +24,9 @@ export function App() {
       <Route element={<ProtectedRoute allowedRoles={['Administrator']} />}>
         <Route element={<AppLayout />}>
           <Route path="/admin" element={<HomePage />} />
+          <Route path="/admin/usuarios" element={<UsersPage />} />
           <Route path="/admin/usuarios/nuevo" element={<RegisterUserPage />} />
+          <Route path="/admin/usuarios/:id/editar" element={<EditUserPage />} />
         </Route>
       </Route>
 
