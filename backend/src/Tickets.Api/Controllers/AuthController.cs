@@ -45,11 +45,11 @@ public sealed class AuthController : ControllerBase
                 });
                 return Ok(new LoginResponse(new UserSummary(success.UserId, success.FullName, success.Role.ToString())));
             case LoginOutcome.InvalidInput:
-                return BadRequest(new ErrorResponse("Ingrese su código de usuario y su contraseña con un formato válido."));
+                return BadRequest(new ErrorResponse("Codigo de usuario o contraseña incorrectos."));
             case LoginOutcome.Locked:
                 return StatusCode(
                     StatusCodes.Status403Forbidden,
-                    new ErrorResponse("La cuenta está bloqueada temporalmente por intentos fallidos. Intente de nuevo en unos minutos."));
+                    new ErrorResponse("La cuenta está bloqueada temporalmente por intentos fallidos."));
             default:
                 return Unauthorized(new ErrorResponse("Código de usuario o contraseña incorrectos."));
         }
