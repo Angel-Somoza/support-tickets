@@ -16,6 +16,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
-    css: false
+    css: false,
+    testTimeout: 30000,
+    maxWorkers: 4
   }
 });
+

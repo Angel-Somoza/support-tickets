@@ -107,12 +107,6 @@ export function LoginPage() {
       >
         <LoginArtwork />
         <Box sx={{ position: 'relative', color: '#FFFFFF', maxWidth: 440 }}>
-          <Typography variant="h4" component="p" sx={{ mb: 1.5 }}>
-            Soporte interno, ordenado y a tiempo.
-          </Typography>
-          <Typography variant="body1" sx={{ opacity: 0.82 }}>
-            Registre, asigne y dé seguimiento a cada ticket en un solo lugar.
-          </Typography>
         </Box>
       </Box>
 
