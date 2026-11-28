@@ -1,6 +1,32 @@
 import type { CreatedTicket, CreateTicketPayload } from '../types/tickets';
+import type { TicketFilters, TicketListItem } from '../types/tickets';
+import type { Technician } from '../types/tickets';
 import { request } from './httpClient';
 
 export function createTicket(payload: CreateTicketPayload): Promise<CreatedTicket> {
   return request<CreatedTicket>('/tickets', { method: 'POST', body: payload });
+}
+
+export function searchTickets(filters: TicketFilters, signal?: AbortSignal): Promise<TicketListItem[]> {
+  const params = new URLSearchParams();
+  const search = filters.search.trim();
+  if (search) {
+    params.set('search', search);
+  }
+  if (filters.status) {
+    params.set('status', filters.status);
+  }
+  if (filters.unassigned) {
+    params.set('unassigned', 'true');
+  }
+  const query = params.toString();
+  return request<TicketListItem[]>(`/tickets${query ? `?${query}` : ''}`, { signal });
+}
+
+export function fetchTechnicians(signal?: AbortSignal): Promise<Technician[]> {
+  return request<Technician[]>('/technicians', { signal });
+}
+
+export function assignTechnician(ticketId: number, technicianId: number): Promise<TicketListItem> {
+  return request<TicketListItem>(`/tickets/${ticketId}/technician`, { method: 'PUT', body: { technicianId } });
 }

@@ -1,0 +1,73 @@
+import { useCallback, useEffect, useState } from 'react';
+import { searchTickets } from '../../api/ticketsApi';
+import type { TicketListItem } from '../../types/tickets';
+
+export function useTicketsViewModel() {
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const [unassigned, setUnassigned] = useState(false);
+  const [tickets, setTickets] = useState<TicketListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [assignTarget, setAssignTarget] = useState<TicketListItem | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(searchInput), 350);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setFailed(false);
+
+    searchTickets({ search, status, unassigned }, controller.signal)
+      .then(setTickets)
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setTickets([]);
+          setFailed(true);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [search, status, unassigned, reloadKey]);
+
+  const reload = useCallback(() => setReloadKey((current) => current + 1), []);
+  const dismissNotice = useCallback(() => setNotice(null), []);
+  const openAssign = useCallback((ticket: TicketListItem) => setAssignTarget(ticket), []);
+  const closeAssign = useCallback(() => setAssignTarget(null), []);
+
+  const finishAction = useCallback((message: string) => {
+    setAssignTarget(null);
+    setNotice(message);
+    setReloadKey((current) => current + 1);
+  }, []);
+
+  return {
+    searchInput,
+    status,
+    unassigned,
+    tickets,
+    loading,
+    failed,
+    notice,
+    assignTarget,
+    setSearchInput,
+    setStatus,
+    setUnassigned,
+    reload,
+    dismissNotice,
+    openAssign,
+    closeAssign,
+    finishAction
+  };
+}

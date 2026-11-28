@@ -7,6 +7,7 @@ import { CreateTicketPage } from './pages/create-ticket/CreateTicketPage';
 import { HomePage } from './pages/home/HomePage';
 import { LoginPage } from './pages/login/LoginPage';
 import { RegisterUserPage } from './pages/register-user/RegisterUserPage';
+import { TicketsPage } from './pages/tickets/TicketsPage';
 import { EditUserPage } from './pages/users/EditUserPage';
 import { UsersPage } from './pages/users/UsersPage';
 
@@ -25,6 +26,7 @@ export function App() {
       <Route element={<ProtectedRoute allowedRoles={['Administrator']} />}>
         <Route element={<AppLayout />}>
           <Route path="/admin" element={<HomePage />} />
+          <Route path="/admin/tickets" element={<TicketsPage />} />
           <Route path="/admin/tickets/nuevo" element={<CreateTicketPage />} />
           <Route path="/admin/usuarios" element={<UsersPage />} />
           <Route path="/admin/usuarios/nuevo" element={<RegisterUserPage />} />
@@ -35,6 +37,7 @@ export function App() {
       <Route element={<ProtectedRoute allowedRoles={['Technician']} />}>
         <Route element={<AppLayout />}>
           <Route path="/tecnico" element={<HomePage />} />
+          <Route path="/tecnico/tickets" element={<TicketsPage />} />
         </Route>
       </Route>
 
