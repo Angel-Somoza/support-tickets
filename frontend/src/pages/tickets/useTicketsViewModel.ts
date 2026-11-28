@@ -14,6 +14,7 @@ export function useTicketsViewModel() {
   const [notice, setNotice] = useState<string | null>(null);
   const [assignTarget, setAssignTarget] = useState<TicketListItem | null>(null);
   const [statusTarget, setStatusTarget] = useState<TicketListItem | null>(null);
+  const [historyTarget, setHistoryTarget] = useState<TicketListItem | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(searchInput), 350);
@@ -48,6 +49,8 @@ export function useTicketsViewModel() {
   const closeAssign = useCallback(() => setAssignTarget(null), []);
   const openStatus = useCallback((ticket: TicketListItem) => setStatusTarget(ticket), []);
   const closeStatus = useCallback(() => setStatusTarget(null), []);
+  const openHistory = useCallback((ticket: TicketListItem) => setHistoryTarget(ticket), []);
+  const closeHistory = useCallback(() => setHistoryTarget(null), []);
 
   const finishAction = useCallback((message: string) => {
     setAssignTarget(null);
@@ -66,6 +69,7 @@ export function useTicketsViewModel() {
     notice,
     assignTarget,
     statusTarget,
+    historyTarget,
     setSearchInput,
     setStatus,
     setUnassigned,
@@ -75,6 +79,8 @@ export function useTicketsViewModel() {
     closeAssign,
     openStatus,
     closeStatus,
+    openHistory,
+    closeHistory,
     finishAction
   };
 }

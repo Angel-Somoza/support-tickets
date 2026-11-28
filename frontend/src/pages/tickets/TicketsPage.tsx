@@ -23,12 +23,14 @@ import {
   Typography
 } from '@mui/material';
 import AssignmentIndOutlined from '@mui/icons-material/AssignmentIndOutlined';
+import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import SyncAltOutlined from '@mui/icons-material/SyncAltOutlined';
 import { useAuth } from '../../auth/useAuth';
 import { formatDate } from '../../utils/format';
 import { AssignTechnicianDialog } from './AssignTechnicianDialog';
 import { ChangeStatusDialog } from './ChangeStatusDialog';
+import { TicketHistoryDialog } from './TicketHistoryDialog';
 import { STATUS_OPTIONS, statusColor } from './ticketStatus';
 import { useTicketsViewModel } from './useTicketsViewModel';
 
@@ -156,6 +158,14 @@ export function TicketsPage() {
                           <SyncAltOutlined fontSize="small" />
                         </IconButton>
                       </Tooltip>
+                      <Tooltip title="Ver historial">
+                        <IconButton
+                          aria-label={`Ver historial ${ticket.ticketNumber}`}
+                          onClick={() => vm.openHistory(ticket)}
+                        >
+                          <HistoryOutlined fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -178,6 +188,7 @@ export function TicketsPage() {
       {vm.statusTarget && (
         <ChangeStatusDialog ticket={vm.statusTarget} onClose={vm.closeStatus} onDone={vm.finishAction} />
       )}
+      {vm.historyTarget && <TicketHistoryDialog ticket={vm.historyTarget} onClose={vm.closeHistory} />}
 
       <Snackbar
         open={vm.notice !== null}
